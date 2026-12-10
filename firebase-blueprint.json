@@ -1,0 +1,493 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Core customer or administrator account record linked to Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["customer", "admin", "super_admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "emailVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "status", "emailVerified", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer profile information and language/notification preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "preferredLanguage": { "type": "string", "enum": ["ht", "fr", "en", "es"] },
+        "notifyEmail": { "type": "boolean" },
+        "notifyOrders": { "type": "boolean" },
+        "notifyPromotions": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "preferredLanguage", "notifyEmail", "notifyOrders", "notifyPromotions", "createdAt", "updatedAt"]
+    },
+    "Role": {
+      "title": "Role",
+      "description": "RBAC role definition.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "enum": ["customer", "admin", "super_admin"] },
+        "label": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["code", "label"]
+    },
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Trusted administrator grant document keyed by UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["admin", "super_admin"] },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Storefront category for digital games or physical shopping items.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 80 },
+        "type": { "type": "string", "enum": ["game", "shopping"] },
+        "name": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "sortOrder": { "type": "integer" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["slug", "type", "name", "sortOrder", "isActive"]
+    },
+    "Game": {
+      "title": "Game",
+      "description": "Dedicated digital game category and checkout player-field configuration.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 80 },
+        "name": { "type": "string", "maxLength": 120 },
+        "currencyLabel": { "type": "string", "maxLength": 80 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "artworkUrl": { "type": "string", "maxLength": 500 },
+        "accentStyle": { "type": "string", "maxLength": 60 },
+        "requiresServer": { "type": "boolean" },
+        "uidLabel": { "type": "string", "maxLength": 80 },
+        "uidPlaceholder": { "type": "string", "maxLength": 120 },
+        "serverLabel": { "type": "string", "maxLength": 80 },
+        "sortOrder": { "type": "integer" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["slug", "name", "currencyLabel", "requiresServer", "uidLabel", "sortOrder", "isActive"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Digital game top-up item or physical shopping product priced in HTG.",
+      "type": "object",
+      "properties": {
+        "gameId": { "type": "string", "maxLength": 80 },
+        "categoryId": { "type": "string", "maxLength": 80 },
+        "productType": { "type": "string", "enum": ["digital", "physical"] },
+        "name": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 800 },
+        "priceHtg": { "type": "integer" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "availabilityStatus": { "type": "string", "enum": ["available", "unavailable", "suspended"] },
+        "stockQuantity": { "type": "integer" },
+        "deliveryInfo": { "type": "string", "maxLength": 300 },
+        "isFeatured": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["categoryId", "productType", "name", "priceHtg", "availabilityStatus", "isActive", "sortOrder"]
+    },
+    "Promotion": {
+      "title": "Promotion",
+      "description": "Time-bounded HTG or percentage discount campaign.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 500 },
+        "code": { "type": "string", "maxLength": 40 },
+        "discountType": { "type": "string", "enum": ["percent", "fixed_htg"] },
+        "discountValue": { "type": "integer" },
+        "eligibleGameId": { "type": "string", "maxLength": 80 },
+        "startsAt": { "type": "string", "format": "date-time" },
+        "endsAt": { "type": "string", "format": "date-time" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "discountType", "discountValue", "isActive", "createdAt"]
+    },
+    "WalletAccount": {
+      "title": "WalletAccount",
+      "description": "Customer HTG wallet account protected against unauthorized self-crediting.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "balanceHtg": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["HTG"] },
+        "lastOrderId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "balanceHtg", "currency", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable HTG wallet ledger entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["deposit", "order_payment", "refund", "admin_adjustment"] },
+        "amountHtg": { "type": "integer" },
+        "balanceBefore": { "type": "integer" },
+        "balanceAfter": { "type": "integer" },
+        "reference": { "type": "string", "maxLength": 120 },
+        "relatedOrderId": { "type": "string", "maxLength": 128 },
+        "relatedDepositId": { "type": "string", "maxLength": 128 },
+        "note": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "amountHtg", "balanceBefore", "balanceAfter", "reference", "createdAt"]
+    },
+    "Deposit": {
+      "title": "Deposit",
+      "description": "Customer wallet recharge request via NatCash, MonCash, or Kobara.",
+      "type": "object",
+      "properties": {
+        "reference": { "type": "string", "maxLength": 80 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerEmail": { "type": "string", "maxLength": 200 },
+        "method": { "type": "string", "enum": ["natcash", "moncash", "kobara"] },
+        "amountHtg": { "type": "integer" },
+        "txReference": { "type": "string", "maxLength": 120 },
+        "proofUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "rejectionReason": { "type": "string", "maxLength": 300 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reference", "userId", "method", "amountHtg", "txReference", "status", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Digital top-up or physical shopping order.",
+      "type": "object",
+      "properties": {
+        "reference": { "type": "string", "maxLength": 80 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerEmail": { "type": "string", "maxLength": 200 },
+        "customerPhone": { "type": "string", "maxLength": 40 },
+        "orderKind": { "type": "string", "enum": ["digital", "physical"] },
+        "gameId": { "type": "string", "maxLength": 80 },
+        "gameName": { "type": "string", "maxLength": 120 },
+        "productId": { "type": "string", "maxLength": 120 },
+        "productName": { "type": "string", "maxLength": 160 },
+        "quantity": { "type": "integer" },
+        "playerUid": { "type": "string", "maxLength": 120 },
+        "playerServer": { "type": "string", "maxLength": 80 },
+        "deliveryAddress": { "type": "string", "maxLength": 300 },
+        "paymentMethod": { "type": "string", "enum": ["wallet", "natcash", "moncash", "kobara"] },
+        "paymentReference": { "type": "string", "maxLength": 120 },
+        "proofUrl": { "type": "string", "maxLength": 500 },
+        "subtotalHtg": { "type": "integer" },
+        "discountHtg": { "type": "integer" },
+        "totalHtg": { "type": "integer" },
+        "promoId": { "type": "string", "maxLength": 128 },
+        "promoCode": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["pending", "awaiting_payment", "payment_verification", "processing", "completed", "failed", "cancelled", "refunded"] },
+        "fulfillmentInfo": { "type": "string", "maxLength": 300 },
+        "deliveryStatus": { "type": "string", "maxLength": 80 },
+        "expiresAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reference", "userId", "orderKind", "productId", "productName", "quantity", "paymentMethod", "subtotalHtg", "discountHtg", "totalHtg", "status", "createdAt", "updatedAt"]
+    },
+    "OrderAdminMeta": {
+      "title": "OrderAdminMeta",
+      "description": "Private administrator-only notes for an order, invisible to customers.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "internalNotes": { "type": "string", "maxLength": 2000 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "internalNotes", "updatedAt"]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Line item snapshot belonging to an order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 120 },
+        "productName": { "type": "string", "maxLength": 160 },
+        "unitPriceHtg": { "type": "integer" },
+        "quantity": { "type": "integer" },
+        "lineTotalHtg": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "userId", "productId", "productName", "unitPriceHtg", "quantity", "lineTotalHtg", "createdAt"]
+    },
+    "PaymentTransaction": {
+      "title": "PaymentTransaction",
+      "description": "Payment gateway or manual payment transaction log.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "depositId": { "type": "string", "maxLength": 128 },
+        "provider": { "type": "string", "enum": ["kobara", "wallet", "natcash", "moncash"] },
+        "providerTxId": { "type": "string", "maxLength": 160 },
+        "reference": { "type": "string", "maxLength": 120 },
+        "amountHtg": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["HTG"] },
+        "status": { "type": "string", "enum": ["pending", "completed", "failed", "cancelled", "unconfigured"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "provider", "reference", "amountHtg", "currency", "status", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app customer or administrator notification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "audience": { "type": "string", "enum": ["customer", "admin"] },
+        "type": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 600 },
+        "linkRef": { "type": "string", "maxLength": 120 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "audience", "type", "title", "body", "isRead", "createdAt"]
+    },
+    "NotificationLog": {
+      "title": "NotificationLog",
+      "description": "Delivery telemetry log for email and Telegram notifications.",
+      "type": "object",
+      "properties": {
+        "channel": { "type": "string", "enum": ["email", "telegram", "in_app"] },
+        "recipient": { "type": "string", "maxLength": 200 },
+        "eventType": { "type": "string", "maxLength": 80 },
+        "language": { "type": "string", "enum": ["ht", "fr", "en", "es"] },
+        "status": { "type": "string", "enum": ["queued", "sent", "failed", "not_configured"] },
+        "errorMessage": { "type": "string", "maxLength": 400 },
+        "retryCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channel", "recipient", "eventType", "status", "createdAt"]
+    },
+    "SupportConversation": {
+      "title": "SupportConversation",
+      "description": "Customer human support conversation thread.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerEmail": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 160 },
+        "orderReference": { "type": "string", "maxLength": 80 },
+        "language": { "type": "string", "enum": ["ht", "fr", "en", "es"] },
+        "channel": { "type": "string", "enum": ["web", "whatsapp", "telegram", "ai_escalation"] },
+        "status": { "type": "string", "enum": ["open", "escalated", "resolved"] },
+        "assignedAdminId": { "type": "string", "maxLength": 128 },
+        "lastMessagePreview": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "language", "channel", "status", "createdAt", "updatedAt"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Individual message inside a support conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderRole": { "type": "string", "enum": ["customer", "admin", "ai"] },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "body": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "senderId", "senderRole", "body", "createdAt"]
+    },
+    "AiConversation": {
+      "title": "AiConversation",
+      "description": "Cheetah AI interaction log entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "language": { "type": "string", "enum": ["ht", "fr", "en", "es"] },
+        "userMessage": { "type": "string", "maxLength": 1500 },
+        "assistantReply": { "type": "string", "maxLength": 4000 },
+        "escalated": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "sessionId", "language", "userMessage", "assistantReply", "escalated", "createdAt"]
+    },
+    "TelegramUser": {
+      "title": "TelegramUser",
+      "description": "Authorized Telegram user or admin binding.",
+      "type": "object",
+      "properties": {
+        "telegramUserId": { "type": "string", "maxLength": 80 },
+        "username": { "type": "string", "maxLength": 120 },
+        "preferredLanguage": { "type": "string", "enum": ["ht", "fr", "en", "es"] },
+        "linkedUid": { "type": "string", "maxLength": 128 },
+        "isAdminAuthorized": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["telegramUserId", "preferredLanguage", "isAdminAuthorized", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable log of sensitive administrative actions.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string", "maxLength": 128 },
+        "adminEmail": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "maxLength": 100 },
+        "entityType": { "type": "string", "maxLength": 80 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "adminEmail", "action", "entityType", "entityId", "summary", "createdAt"]
+    },
+    "ApplicationSetting": {
+      "title": "ApplicationSetting",
+      "description": "Platform configuration document (public storefront settings or admin settings).",
+      "type": "object",
+      "properties": {
+        "scope": { "type": "string", "enum": ["public", "admin"] },
+        "businessName": { "type": "string", "maxLength": 120 },
+        "slogan": { "type": "string", "maxLength": 120 },
+        "recipientName": { "type": "string", "maxLength": 120 },
+        "natcashNumber": { "type": "string", "maxLength": 40 },
+        "moncashNumber": { "type": "string", "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "supportEmail": { "type": "string", "maxLength": 200 },
+        "aiSystemInstructions": { "type": "string", "maxLength": 4000 },
+        "aiKnowledgeBase": { "type": "string", "maxLength": 6000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scope", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User identity, role, and account status."
+    },
+    "/user_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile and preferences."
+    },
+    "/roles/{roleId}": {
+      "schema": { "$ref": "#/entities/Role" },
+      "description": "RBAC role definitions."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Authorized admin and super_admin grants."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Storefront game and physical shopping categories."
+    },
+    "/games/{gameId}": {
+      "schema": { "$ref": "#/entities/Game" },
+      "description": "Seven official digital game pages."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Official HTG game packs and physical shopping goods."
+    },
+    "/promotions/{promotionId}": {
+      "schema": { "$ref": "#/entities/Promotion" },
+      "description": "Active and scheduled discount campaigns."
+    },
+    "/wallet_accounts/{userId}": {
+      "schema": { "$ref": "#/entities/WalletAccount" },
+      "description": "Customer HTG wallet balances."
+    },
+    "/wallet_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "Immutable HTG wallet transaction ledger."
+    },
+    "/deposits/{depositId}": {
+      "schema": { "$ref": "#/entities/Deposit" },
+      "description": "Customer deposit/recharge verification requests."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Digital game top-up and physical shopping orders."
+    },
+    "/orders/{orderId}/admin_meta/{metaId}": {
+      "schema": { "$ref": "#/entities/OrderAdminMeta" },
+      "description": "Admin-only internal order notes."
+    },
+    "/order_items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderItem" },
+      "description": "Order line items."
+    },
+    "/payment_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/PaymentTransaction" },
+      "description": "Payment gateway and manual transaction audit."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Customer and admin notifications."
+    },
+    "/notification_logs/{logId}": {
+      "schema": { "$ref": "#/entities/NotificationLog" },
+      "description": "Email and Telegram notification delivery logs."
+    },
+    "/support_conversations/{convId}": {
+      "schema": { "$ref": "#/entities/SupportConversation" },
+      "description": "Customer human support conversations."
+    },
+    "/support_conversations/{convId}/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/SupportMessage" },
+      "description": "Messages inside a support conversation."
+    },
+    "/ai_conversations/{convId}": {
+      "schema": { "$ref": "#/entities/AiConversation" },
+      "description": "Cheetah AI support conversation history."
+    },
+    "/telegram_users/{tgId}": {
+      "schema": { "$ref": "#/entities/TelegramUser" },
+      "description": "Telegram bot user bindings and admin authorizations."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable administrative audit logs."
+    },
+    "/application_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ApplicationSetting" },
+      "description": "Public storefront and private admin settings."
+    }
+  }
+}
